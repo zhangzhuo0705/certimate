@@ -1,3 +1,4 @@
+import { ACCESS_PROVIDERS } from "@/domain/provider";
 import dayjs from "dayjs";
 
 import { type AccessModel } from "@/domain/access";
@@ -28,12 +29,15 @@ export const get = async (id: string) => {
   });
 };
 
+export const teleportRequestOptions = () => ({ requestKey: null, signal: AbortSignal.timeout(10_000) });
+
 export const save = async (record: MaybeModelRecord<AccessModel>) => {
+  const options = record.provider === ACCESS_PROVIDERS.TELEPORT ? teleportRequestOptions() : undefined;
   if (record.id) {
-    return await pbco.update<AccessModel>(record.id, record);
+    return await pbco.update<AccessModel>(record.id, record, options);
   }
 
-  return await pbco.create<AccessModel>(record);
+  return await pbco.create<AccessModel>(record, options);
 };
 
 export const remove = async (record: MaybeModelRecordWithId<AccessModel> | MaybeModelRecordWithId<AccessModel>[]) => {

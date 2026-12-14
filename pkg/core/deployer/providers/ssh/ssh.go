@@ -3,6 +3,7 @@ package ssh
 import (
 	"context"
 	"fmt"
+	cryptossh "golang.org/x/crypto/ssh"
 	"log/slog"
 	"strings"
 
@@ -86,7 +87,10 @@ type DeployerConfig struct {
 type Deployer struct {
 	config *DeployerConfig
 	logger *slog.Logger
+	client *cryptossh.Client
 }
+
+func (d *Deployer) SetClient(client *cryptossh.Client) { d.client = client }
 
 var _ Provider = (*Deployer)(nil)
 
@@ -117,7 +121,12 @@ func (d *Deployer) Deploy(ctx context.Context, certPEM, privkeyPEM string) (*Dep
 	}
 
 	// 连接到 SSH
-	sshClient, err := createSshClient(*d.config)
+	var sshClient *ssh.Client
+	if d.client != nil {
+		sshClient = ssh.WrapClient(d.client)
+	} else {
+		sshClient, err = createSshClient(*d.config)
+	}
 	if err != nil {
 		return nil, fmt.Errorf("failed to create SSH client: %w", err)
 	}

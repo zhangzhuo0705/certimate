@@ -108,6 +108,7 @@ import AccessConfigFieldsProviderSimplyCom from "./AccessConfigFieldsProviderSim
 import AccessConfigFieldsProviderSlackBot from "./AccessConfigFieldsProviderSlackBot";
 import AccessConfigFieldsProviderSpaceship from "./AccessConfigFieldsProviderSpaceship";
 import AccessConfigFieldsProviderSSH from "./AccessConfigFieldsProviderSSH";
+import AccessConfigFieldsProviderTeleport from "./AccessConfigFieldsProviderTeleport";
 import AccessConfigFieldsProviderSSLCom from "./AccessConfigFieldsProviderSSLCom";
 import AccessConfigFieldsProviderSynologyDSM from "./AccessConfigFieldsProviderSynologyDSM";
 import AccessConfigFieldsProviderTechnitiumDNS from "./AccessConfigFieldsProviderTechnitiumDNS";
@@ -241,6 +242,7 @@ const providerComponentMap: Partial<Record<AccessProviderType, React.ComponentTy
   [ACCESS_PROVIDERS.SPACESHIP]: AccessConfigFieldsProviderSpaceship,
   [ACCESS_PROVIDERS.SSLCOM]: AccessConfigFieldsProviderSSLCom,
   [ACCESS_PROVIDERS.SSH]: AccessConfigFieldsProviderSSH,
+  [ACCESS_PROVIDERS.TELEPORT]: AccessConfigFieldsProviderTeleport,
   [ACCESS_PROVIDERS.SYNOLOGYDSM]: AccessConfigFieldsProviderSynologyDSM,
   [ACCESS_PROVIDERS.TECHNITIUMDNS]: AccessConfigFieldsProviderTechnitiumDNS,
   [ACCESS_PROVIDERS.TELEGRAMBOT]: AccessConfigFieldsProviderTelegramBot,

@@ -1,0 +1,23 @@
+{
+  "$ns": "teleport",
+  "proxy_address": "Teleport Proxy 地址",
+  "join_token": "Bot 一次性 Join Token",
+  "persistence_hint": "首次加入后，Bot 凭据保存在 Certimate 数据目录。Docker 或 Kubernetes 必须持久化该目录；同一目录只能由一个实例续期。",
+  "ca_pins": "CA Pin",
+  "ca_pins_hint": "可选。私有 CA 环境中填入 Teleport 提供的 sha256 Pin。",
+  "add_pin": "添加 Pin",
+  "remove": "移除",
+  "cluster": "Teleport 集群",
+  "node": "Linux 主机",
+  "login": "Linux 登录用户",
+  "select_cluster": "选择集群",
+  "select_node": "选择主机",
+  "required": "此项必填",
+  "ping": "测试连接",
+  "refresh": "刷新 Bot 凭据",
+  "connected": "已连接到 {{cluster}}，尚未验证 Token",
+  "refreshed": "Bot 凭据已刷新",
+  "principals": "SSH 证书登录名（根集群）：{{logins}}",
+  "verified": "Bot 已认证，集群列表读取成功",
+  "saved_unverified": "授权已保存，但 Bot 认证或集群查询失败，请检查授权配置和角色权限"
+}

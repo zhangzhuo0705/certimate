@@ -39,4 +39,5 @@ func BindRouter(router *router.Router[*core.RequestEvent]) {
 	handlers.NewWorkflowsHandler(group, workflowSvc)
 	handlers.NewStatisticsHandler(group, statisticsSvc)
 	handlers.NewNotificationsHandler(group, notifySvc)
+	handlers.NewTeleportHandler(group, accessRepo)
 }

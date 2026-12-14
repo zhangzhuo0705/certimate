@@ -18,6 +18,7 @@ import (
 	"github.com/certimate-go/certimate/internal/rest/routes"
 	"github.com/certimate-go/certimate/internal/scheduler"
 	"github.com/certimate-go/certimate/internal/settings"
+	"github.com/certimate-go/certimate/internal/teleport"
 	"github.com/certimate-go/certimate/internal/workflow"
 	"github.com/certimate-go/certimate/ui"
 
@@ -63,7 +64,9 @@ func main() {
 			Priority: 999,
 		})
 
+		var stopBots func()
 		pb.OnServe().BindFunc(func(e *core.ServeEvent) error {
+			stopBots = teleport.Setup()
 			scheduler.Setup()
 			workflow.Setup()
 			routes.BindRouter(e.Router)
@@ -79,6 +82,9 @@ func main() {
 		pb.OnTerminate().BindFunc(func(e *core.TerminateEvent) error {
 			if pb.IsBootstrapped() {
 				workflow.Teardown()
+				if stopBots != nil {
+					stopBots()
+				}
 			}
 
 			return e.Next()

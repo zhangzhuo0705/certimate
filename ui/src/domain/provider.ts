@@ -131,6 +131,7 @@ export const ACCESS_PROVIDERS = Object.freeze(
     SYNOLOGYDSM: "synologydsm",
     TECHNITIUMDNS: "technitiumdns",
     TELEGRAMBOT: "telegrambot",
+    TELEPORT: "teleport",
     TENCENTCLOUD: "tencentcloud",
     TODAYNIC: "todaynic",
     UCLOUD: "ucloud",
@@ -174,6 +175,7 @@ export const accessProvidersMap: Map<AccessProvider["type"] | string, AccessProv
     [
       [ACCESS_PROVIDERS.LOCAL, "provider.local", "/imgs/providers/local.svg", [ACCESS_USAGES.HOSTING], "builtin"],
       [ACCESS_PROVIDERS.SSH, "provider.ssh", "/imgs/providers/ssh.svg", [ACCESS_USAGES.HOSTING]],
+      [ACCESS_PROVIDERS.TELEPORT, "provider.teleport", "/imgs/providers/teleport.png", [ACCESS_USAGES.HOSTING]],
       [ACCESS_PROVIDERS.FTP, "provider.ftp", "/imgs/providers/ftp.svg", [ACCESS_USAGES.HOSTING]],
       [ACCESS_PROVIDERS.WEBHOOK, "provider.webhook", "/imgs/providers/webhook.svg", [ACCESS_USAGES.HOSTING, ACCESS_USAGES.NOTIFICATION]],
       [ACCESS_PROVIDERS.KUBERNETES, "provider.kubernetes", "/imgs/providers/kubernetes.svg", [ACCESS_USAGES.HOSTING]],
@@ -748,6 +750,7 @@ export const DEPLOYMENT_PROVIDERS = Object.freeze(
     SAMWAF_CONSOLE: `${ACCESS_PROVIDERS.SAMWAF}-console`,
     SSH: `${ACCESS_PROVIDERS.SSH}`,
     SYNOLOGYDSM: `${ACCESS_PROVIDERS.SYNOLOGYDSM}`,
+    TELEPORT: `${ACCESS_PROVIDERS.TELEPORT}`,
     TENCENTCLOUD_CDN: `${ACCESS_PROVIDERS.TENCENTCLOUD}-cdn`,
     TENCENTCLOUD_CLB: `${ACCESS_PROVIDERS.TENCENTCLOUD}-clb`,
     TENCENTCLOUD_COS: `${ACCESS_PROVIDERS.TENCENTCLOUD}-cos`,
@@ -828,6 +831,7 @@ export const deploymentProvidersMap: Map<DeploymentProvider["type"] | string, De
     [
       [DEPLOYMENT_PROVIDERS.LOCAL, "provider.local", DEPLOYMENT_CATEGORIES.OTHER, "builtin"],
       [DEPLOYMENT_PROVIDERS.SSH, "provider.ssh", DEPLOYMENT_CATEGORIES.OTHER],
+      [DEPLOYMENT_PROVIDERS.TELEPORT, "provider.teleport", DEPLOYMENT_CATEGORIES.OTHER],
       [DEPLOYMENT_PROVIDERS.FTP, "provider.ftp", DEPLOYMENT_CATEGORIES.OTHER],
       [DEPLOYMENT_PROVIDERS.WEBHOOK, "provider.webhook", DEPLOYMENT_CATEGORIES.OTHER],
       [DEPLOYMENT_PROVIDERS.KUBERNETES_SECRET, "provider.kubernetes_secret", DEPLOYMENT_CATEGORIES.OTHER],

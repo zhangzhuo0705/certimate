@@ -1,0 +1,23 @@
+{
+  "$ns": "teleport",
+  "proxy_address": "Teleport Proxy address",
+  "join_token": "One-time Bot join token",
+  "persistence_hint": "After the first join, Bot credentials are stored in the Certimate data directory. Persist that directory in Docker or Kubernetes and run one renewer per directory.",
+  "ca_pins": "CA pins",
+  "ca_pins_hint": "Optional. Add Teleport's sha256 CA pins when using a private CA.",
+  "add_pin": "Add pin",
+  "remove": "Remove",
+  "cluster": "Teleport cluster",
+  "node": "Linux host",
+  "login": "Linux login",
+  "select_cluster": "Select a cluster",
+  "select_node": "Select a host",
+  "required": "This field is required",
+  "ping": "Test connection",
+  "refresh": "Refresh Bot credentials",
+  "connected": "Connected to {{cluster}}. Token not tested.",
+  "refreshed": "Bot credentials refreshed",
+  "principals": "SSH certificate logins (root cluster): {{logins}}",
+  "verified": "Bot authenticated and clusters loaded",
+  "saved_unverified": "Access saved, but Bot authentication or cluster discovery failed. Check the configuration and roles."
+}

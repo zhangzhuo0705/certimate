@@ -4,7 +4,7 @@ import { getPocketBase } from "@/repository/_pocketbase";
 
 const pb = getPocketBase();
 
-type Options = Pick<SendOptions, "body" | "headers"> & {
+type Options = Pick<SendOptions, "body" | "headers" | "requestKey" | "signal"> & {
   url: string;
 };
 

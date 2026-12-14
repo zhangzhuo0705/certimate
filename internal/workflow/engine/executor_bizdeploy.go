@@ -84,6 +84,9 @@ func (ne *bizDeployNodeExecutor) Execute(execCtx *NodeExecutionContext) (*NodeEx
 		if access, err := ne.accessRepo.GetById(execCtx.Context(), nodeCfg.ProviderAccessId); err != nil {
 			return nil, fmt.Errorf("failed to get access #%s record: %w", nodeCfg.ProviderAccessId, err)
 		} else {
+			if nodeCfg.Provider == string(domain.DeploymentProviderTypeTeleport) && access.Provider != string(domain.AccessProviderTypeTeleport) {
+				return nil, fmt.Errorf("selected access is not a Teleport access")
+			}
 			providerAccessConfig = access.Config
 		}
 	}
@@ -91,6 +94,7 @@ func (ne *bizDeployNodeExecutor) Execute(execCtx *NodeExecutionContext) (*NodeEx
 	// 部署证书
 	deployer := certmgmt.NewClient(certmgmt.WithLogger(ne.logger))
 	deployReq := &certmgmt.DeployCertificateRequest{
+		ProviderAccessID:       nodeCfg.ProviderAccessId,
 		Provider:               domain.DeploymentProviderType(nodeCfg.Provider),
 		ProviderAccessConfig:   providerAccessConfig,
 		ProviderExtendedConfig: nodeCfg.ProviderConfig,

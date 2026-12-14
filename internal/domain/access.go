@@ -627,6 +627,12 @@ type AccessConfigForSSH struct {
 	} `json:"jumpServers,omitempty"`
 }
 
+type AccessConfigForTeleport struct {
+	ProxyAddress string   `json:"proxyAddress"`
+	JoinToken    string   `json:"joinToken"`
+	CAPins       []string `json:"caPins,omitempty"`
+}
+
 type AccessConfigForSSLCom struct {
 	AccessConfigForACMEExternalAccountBinding
 }

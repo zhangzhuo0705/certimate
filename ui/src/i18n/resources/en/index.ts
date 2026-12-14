@@ -6,6 +6,7 @@ import nlsLogin from "./nls.login.json";
 import nlsPreset from "./nls.preset.json";
 import nlsProvider from "./nls.provider.json";
 import nlsSettings from "./nls.settings.json";
+import nlsTeleport from "./nls.teleport.json";
 import nlsWorkflow from "./nls.workflow.json";
 import nlsWorkflowNodes from "./nls.workflow.nodes.json";
 import nlsWorkflowRuns from "./nls.workflow.runs.json";
@@ -23,6 +24,7 @@ export default Object.freeze(
     nlsCertificate,
     nlsWorkflow,
     nlsWorkflowNodes,
-    nlsWorkflowRuns
+    nlsWorkflowRuns,
+    nlsTeleport
   )
 );

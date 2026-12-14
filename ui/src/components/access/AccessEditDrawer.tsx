@@ -4,12 +4,14 @@ import { IconChevronDown, IconX } from "@tabler/icons-react";
 import { useControllableValue, useGetState } from "ahooks";
 import { App, Button, Drawer, Dropdown, Flex, Form, Space } from "antd";
 
+import { get, post } from "@/api/_api";
 import { testPushNotification } from "@/api/notifications";
 import AccessProviderPicker from "@/components/provider/AccessProviderPicker";
 import Show from "@/components/Show";
 import { type AccessModel } from "@/domain/access";
-import { ACCESS_USAGES } from "@/domain/provider";
+import { ACCESS_PROVIDERS, ACCESS_USAGES } from "@/domain/provider";
 import { useTriggerElement, useZustandShallowSelector } from "@/hooks";
+import { teleportRequestOptions } from "@/repository/access";
 import { useAccessesStore } from "@/stores/access";
 import { unwrapErrMsg } from "@/utils/error";
 import { applyTrimmedFormValues } from "@/utils/form";
@@ -97,6 +99,13 @@ const AccessEditDrawer = ({ afterSubmit, mode, data, loading, trigger, usage, ..
           throw "Invalid props: `mode`";
       }
 
+      if (formValues.provider === ACCESS_PROVIDERS.TELEPORT) {
+        // Verification can outlive the drawer. The record and Proxy check have already succeeded.
+        const name = formValues.name;
+        void get({ url: `/api/teleport/${formValues.id}/clusters`, ...teleportRequestOptions() })
+          .then(() => message.success(`${name} · ${t("teleport.verified")}`))
+          .catch((err) => notification.warning({ title: `${name} · ${t("teleport.saved_unverified")}`, description: unwrapErrMsg(err), duration: 0 }));
+      }
       afterSubmit?.(formValues);
     } catch (err) {
       notification.error({ title: t("common.text.request_error"), description: unwrapErrMsg(err) });
@@ -110,6 +119,27 @@ const AccessEditDrawer = ({ afterSubmit, mode, data, loading, trigger, usage, ..
   const fieldProvider = Form.useWatch<string>("provider", { form: formInst, preserve: true });
 
   const [isTesting, setIsTesting] = useState(false);
+
+  const [teleportAction, setTeleportAction] = useState<"ping" | "refresh">();
+  const handleTeleport = async (action: "ping" | "refresh") => {
+    setIsTesting(true);
+    setTeleportAction(action);
+    try {
+      if (action === "ping") {
+        const proxyAddress = String(formInst.getFieldValue(["config", "proxyAddress"]) ?? "").trim();
+        const result = await post<string>({ ...teleportRequestOptions(), url: "/api/teleport/ping", body: { proxyAddress } });
+        message.success(t("teleport.connected", { cluster: result.data }));
+      } else if (data?.id) {
+        const result = await post<string[]>({ ...teleportRequestOptions(), url: `/api/teleport/${data.id}/refresh` });
+        notification.success({ title: t("teleport.refreshed"), description: t("teleport.principals", { logins: result.data.join(", ") || "—" }) });
+      }
+    } catch (err) {
+      notification.error({ title: t("common.text.request_error"), description: unwrapErrMsg(err) });
+    } finally {
+      setIsTesting(false);
+      setTeleportAction(undefined);
+    }
+  };
 
   const handleProviderPick = (value: string) => {
     formInst.setFieldValue("provider", value);
@@ -171,8 +201,23 @@ const AccessEditDrawer = ({ afterSubmit, mode, data, loading, trigger, usage, ..
                 <Button className="max-sm:invisible" disabled={mode !== "modify" || formChanged} loading={isTesting} onClick={handleTestPushClick}>
                   {t("access.action.test_notify.button")}
                 </Button>
+              ) : fieldProvider === ACCESS_PROVIDERS.TELEPORT ? (
+                <Space wrap>
+                  <Button disabled={formPending || isTesting} loading={teleportAction === "ping"} onClick={() => handleTeleport("ping")}>
+                    {t("teleport.ping")}
+                  </Button>
+                  {mode === "modify" && (
+                    <Button
+                      disabled={formPending || isTesting || formChanged || !data?.id}
+                      loading={teleportAction === "refresh"}
+                      onClick={() => handleTeleport("refresh")}
+                    >
+                      {t("teleport.refresh")}
+                    </Button>
+                  )}
+                </Space>
               ) : (
-                <span>{/* TODO: 测试连接 */}</span>
+                <span />
               )}
               <Flex justify="end" gap="small">
                 <Button disabled={isTesting} onClick={handleCancelClick}>

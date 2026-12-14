@@ -16,6 +16,12 @@ type Client struct {
 	clis  []*ssh.Client
 }
 
+// WrapClient lets a transport that has already authenticated an SSH session
+// reuse the certificate deployment helpers.
+func WrapClient(client *ssh.Client) *Client {
+	return &Client{clis: []*ssh.Client{client}}
+}
+
 func NewClient(config *Config) (*Client, error) {
 	if config == nil {
 		return nil, fmt.Errorf("the configuration of SSH client is nil")
