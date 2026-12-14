@@ -22,6 +22,9 @@ func TestExclusiveStorage(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer unlock()
+	if err := removeStorage(root, "access1"); err == nil {
+		t.Fatal("removed locked storage")
+	}
 	m := NewManager(root, nil)
 	defer m.Close()
 	cfg := AccessConfig{ProxyAddress: "localhost:443", JoinToken: "unused"}

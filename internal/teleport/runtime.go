@@ -3,6 +3,7 @@ package teleport
 import (
 	"context"
 	"fmt"
+	"os"
 	"path/filepath"
 	"sync"
 	"time"
@@ -10,6 +11,8 @@ import (
 	"github.com/certimate-go/certimate/internal/app"
 	"github.com/certimate-go/certimate/internal/domain"
 	xmaps "github.com/certimate-go/certimate/pkg/utils/maps"
+	"github.com/gravitational/teleport/lib/tbot/bot/destination"
+	"github.com/pocketbase/pocketbase/core"
 )
 
 var (
@@ -41,6 +44,7 @@ func Setup() func() {
 	app.GetApp().OnRecordCreateRequest(domain.CollectionNameAccess).BindFunc(validateProxy)
 	app.GetApp().OnRecordUpdateRequest(domain.CollectionNameAccess).BindFunc(validateProxy)
 	m := getDefaultManager()
+	m.bindCleanup(app.GetApp())
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan struct{})
 	go func() {
@@ -82,6 +86,11 @@ func (m *Manager) refresh() {
 	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	for id, pending := range m.removed {
+		if pending {
+			m.cleanupLocked(id)
+		}
+	}
 	for id, inst := range m.bots {
 		if !active[id] {
 			inst.cancel()
@@ -89,4 +98,63 @@ func (m *Manager) refresh() {
 			delete(m.bots, id)
 		}
 	}
+}
+
+func (m *Manager) removeAccess(r *core.Record) {
+	if r.GetString("provider") != string(domain.AccessProviderTypeTeleport) {
+		return
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if inst := m.bots[r.Id]; inst != nil {
+		inst.cancel()
+		<-inst.done
+		delete(m.bots, r.Id)
+	}
+	m.cleanupLocked(r.Id)
+}
+
+func (m *Manager) cleanupLocked(id string) {
+	err := removeStorage(m.root, id)
+	m.removed[id] = err != nil
+	if err != nil {
+		m.log.Error("Cannot remove Teleport Bot state; will retry", "access_id", id, "error", err)
+	}
+}
+
+func removeStorage(root, id string) error {
+	if root == "" || !accessIDPattern.MatchString(id) {
+		return fmt.Errorf("invalid Teleport storage path")
+	}
+	path := filepath.Join(root, id)
+	info, err := os.Lstat(path)
+	if os.IsNotExist(err) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	if !info.IsDir() {
+		return fmt.Errorf("expected a Teleport Bot directory")
+	}
+	storage := &destination.Directory{Path: path}
+	unlock, err := storage.TryLock()
+	if err != nil {
+		return err
+	}
+	defer unlock()
+	return os.RemoveAll(path)
+}
+
+func (m *Manager) bindCleanup(db core.App) {
+	db.OnRecordAfterUpdateSuccess(domain.CollectionNameAccess).BindFunc(func(e *core.RecordEvent) error {
+		if !e.Record.GetDateTime("deleted").Time().IsZero() {
+			m.removeAccess(e.Record)
+		}
+		return e.Next()
+	})
+	db.OnRecordAfterDeleteSuccess(domain.CollectionNameAccess).BindFunc(func(e *core.RecordEvent) error {
+		m.removeAccess(e.Record)
+		return e.Next()
+	})
 }

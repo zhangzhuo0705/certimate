@@ -34,11 +34,12 @@ type botInstance struct {
 }
 
 type Manager struct {
-	closed bool
-	mu     sync.Mutex
-	bots   map[string]*botInstance
-	root   string
-	log    *slog.Logger
+	closed  bool
+	removed map[string]bool // deleted Access IDs; true while disk cleanup is pending
+	mu      sync.Mutex
+	bots    map[string]*botInstance
+	root    string
+	log     *slog.Logger
 }
 
 var accessIDPattern = regexp.MustCompile(`^[a-zA-Z0-9_-]+$`)
@@ -47,7 +48,7 @@ func NewManager(storageRoot string, log *slog.Logger) *Manager {
 	if log == nil {
 		log = slog.Default()
 	}
-	return &Manager{bots: make(map[string]*botInstance), root: storageRoot, log: log}
+	return &Manager{removed: make(map[string]bool), bots: make(map[string]*botInstance), root: storageRoot, log: log}
 }
 
 // Credentials starts a single embedded Bot per Access and waits for its first
@@ -84,6 +85,10 @@ func (m *Manager) ensure(id string, cfg AccessConfig) (*botInstance, error) {
 	defer m.mu.Unlock()
 	if m.closed {
 		return nil, context.Canceled
+	}
+	// A workflow or refresh may still hold a pre-deletion snapshot.
+	if _, deleted := m.removed[id]; deleted {
+		return nil, fmt.Errorf("Teleport Access has been deleted")
 	}
 	if old := m.bots[id]; old != nil {
 		select {
